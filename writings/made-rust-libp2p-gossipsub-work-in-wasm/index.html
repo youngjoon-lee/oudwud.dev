@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Made rust-libp2p gossipsub work in WASM — Youngjoon Lee</title>
+    <link rel="stylesheet" href="/writings/post.css" />
+  </head>
+  <body>
+    <main>
+      <nav><a href="/">← Home</a></nav>
+      <article>
+        <header>
+          <h1>Made rust-libp2p gossipsub work in WASM</h1>
+          <time datetime="2023-05-10">May 10, 2023</time>
+        </header>
+        <h2 id="background">Background</h2>
+        <p>
+          In <a href="https://github.com/libp2p/rust-libp2p">rust-libp2p</a> v0.51.3, the
+          <a href="https://github.com/libp2p/rust-libp2p/tree/libp2p-v0.51.3/protocols/gossipsub"
+            ><code>gossipsub</code></a
+          >
+          module cannot be compiled with the target <code>wasm32-unknown-unknown</code> because the
+          <a href="https://github.com/tomaka/wasm-timer"><code>wasm-timer</code></a> crate required
+          by <code>gossipsub</code> throws the following error, as mentioned in
+          <a href="/writings/exploring-rust-libp2p/#wasm-limitations">my previous post</a>.
+        </p>
+        <pre><code>$ wasm-pack build
+
+[INFO]: 🎯  Checking for the Wasm target...
+[INFO]: 🌀  Compiling to Wasm...
+   Compiling libp2p-gossipsub v0.45.0 (https://github.com/libp2p/rust-libp2p.git?branch=master#14938043)
+error[E0599]: no method named `checked_add` found for struct `wasm_timer::Instant` in the current scope
+   --&gt; /Users/yjlee/.cargo/git/checkouts/rust-libp2p-98135dbcf5b63918/1493804/protocols/gossipsub/src/peer_score.rs:872:34
+    |
+871 |   ...                   let window_time = validated_time
+    |  _________________________________________-
+872 | | ...                       .checked_add(topic_params.mesh_message_deliveries_window)
+    | |                           -^^^^^^^^^^^ method not found in `Instant`
+    | |___________________________|
+    |
+</code></pre>
+        <p>
+          There might be several options to resolve the issue, as
+          <a href="https://github.com/libp2p/rust-libp2p/issues/2497#issuecomment-1038923700"
+            >discussed</a
+          >
+          by the libp2p team. Among them, I chose to fork the <code>wasm-timer</code> crate with
+          minimum changes because rust-libp2p gossipsub deeply depends on the
+          <code>wasm-timer::Interval</code> which is very
+          <a href="https://github.com/libp2p/rust-libp2p/pull/2506"
+            >critical for the performance of gossipsub</a
+          >.
+        </p>
+        <h2 id="what-ive-changed">What I've changed</h2>
+        <p>
+          In my <a href="https://github.com/youngjoon-lee/wasm-timer">fork</a>, I've made only
+          single
+          <a
+            href="https://github.com/youngjoon-lee/wasm-timer/commit/15e8835322f2912266a4ce9df46b42779e4eb718"
+            >commit</a
+          >. that replaces <code>std::time::Instant</code> with
+          <a href="https://crates.io/crates/instant"><code>instant::Instant</code></a> that works in
+          both non-WASM and WASM. Thanks to <code>instant::Instant</code>, I was able to remove all
+          <code>Instant</code> definition and implementations from my fork. On the other hand, I
+          left all <code>wasm-timer::Interval</code>-related codes as they are, because I didn't
+          want to violate the current gossipsub performance that the libp2p team has measured.
+        </p>
+        <p>
+          After pushing my <code>wasm-timer</code> fork to the repository, I forked
+          <code>rust-libp2p</code> as well in order to update the <code>wasm-timer</code> dependence
+          to my fork:
+          <a
+            href="https://github.com/youngjoon-lee/rust-libp2p/commit/d81554d5fda38c3cbb5677e3f5f96eb21101dbb7"
+            >d81554</a
+          >. In that commit, I also had to enable the <code>gossipsub</code> module for the
+          <code>wasm32-unknown-unknown</code> target, which has been disabled so far becauase of the
+          reason that I mentioned above.
+        </p>
+        <h2 id="does-it-work">Does it work?</h2>
+        <p>
+          Yes! I tested it in my personal project. I made a simple Rust WASM library that requires
+          gossipsub, and ran <code>wasm-pack build</code> (<a
+            href="https://github.com/youngjoon-lee/jiri/commit/7a9aa1712f349c2369f37c673b1048b8c448f549#diff-e713d3a76800ed4c40a59bbd9acce179c52889a54293e4656d1ea38c5c47eedfR15"
+            >youngjoon-lee/jiri@7a9aa17</a
+          >). Everything was complied successfully and the gossipsub worked in browser.
+          <img
+            src="/writings/made-rust-libp2p-gossipsub-work-in-wasm/rust-libp2p-gossipsub-wasm.png"
+            alt=""
+          />
+        </p>
+      </article>
+      <footer>
+        <span>© 2027 Youngjoon Lee</span>
+        ·
+        <a href="mailto:youngjoon@oudwud.dev">youngjoon@oudwud.dev</a>
+      </footer>
+    </main>
+  </body>
+</html>
