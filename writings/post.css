@@ -1,0 +1,165 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fafaf7;
+  --fg: #111;
+  --muted: #666;
+  --rule: #e5e5e0;
+  --link: #2f5d8a;
+  --link-hover: #1f3f5f;
+  --code-bg: #f0efea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0d0d;
+    --fg: #f0efea;
+    --muted: #888;
+    --rule: #222;
+    --link: #7ea6cf;
+    --link-hover: #a9c4e0;
+    --code-bg: #1a1a1a;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.6;
+  padding: 3rem 2rem;
+}
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+nav {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  margin-bottom: 2.5rem;
+}
+nav a {
+  color: var(--link);
+  text-decoration: none;
+}
+nav a:hover {
+  color: var(--link-hover);
+}
+article header {
+  margin-bottom: 2rem;
+}
+h1 {
+  font-weight: normal;
+  margin: 0 0 0.5rem;
+}
+article header time {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+h2,
+h3,
+h4 {
+  font-weight: normal;
+}
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--link-hover);
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.5rem auto;
+}
+blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--rule);
+  color: var(--muted);
+  font-style: italic;
+}
+code,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+}
+code {
+  background: var(--code-bg);
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+pre {
+  background: var(--code-bg);
+  padding: 1rem;
+  border-radius: 4px;
+  overflow-x: auto;
+  line-height: 1.45;
+}
+pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+  margin: 1.5rem 0;
+  display: block;
+  overflow-x: auto;
+}
+th,
+td {
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.25rem 0;
+}
+.math {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  white-space: nowrap;
+}
+.math .upright {
+  font-style: normal;
+}
+.math.display {
+  display: block;
+  text-align: center;
+  margin: 1rem 0;
+  white-space: normal;
+}
+.footnotes {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.footnotes-sep {
+  margin-top: 3rem;
+}
+.footnote-ref a,
+.footnote-backref {
+  text-decoration: none;
+}
+footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

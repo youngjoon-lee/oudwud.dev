@@ -1,233 +1,249 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>oudwud — A studio for software that lasts.</title>
-        <meta
-            name="description"
-            content="oudwud — a small studio building software that lasts. Home of atman, Beam, and langlang."
-        />
-        <link rel="icon" type="image/png" href="/icons/oudwud_icon_256.png" />
-        <style>
-            :root {
-                color-scheme: light dark;
-                --bg: #fafaf7;
-                --fg: #111;
-                --muted: #666;
-                --rule: #e5e5e0;
-            }
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    --bg: #0d0d0d;
-                    --fg: #f0efea;
-                    --muted: #888;
-                    --rule: #222;
-                }
-            }
-            * {
-                box-sizing: border-box;
-            }
-            html,
-            body {
-                margin: 0;
-                padding: 0;
-            }
-            body {
-                background: var(--bg);
-                color: var(--fg);
-                font-family: ui-serif, Georgia, "Times New Roman", serif;
-                font-size: 18px;
-                line-height: 1.6;
-                min-height: 100dvh;
-                display: grid;
-                place-items: center;
-                padding: 2rem;
-            }
-            main {
-                max-width: 36rem;
-                width: 100%;
-            }
-            .title {
-                display: flex;
-                align-items: center;
-                gap: 1.25rem;
-                margin: 0 0 0.5rem;
-            }
-            .logo {
-                width: 56px;
-                height: 56px;
-                display: block;
-                flex-shrink: 0;
-            }
-            h1 {
-                font-size: clamp(2.5rem, 6vw, 4rem);
-                font-weight: 500;
-                letter-spacing: -0.02em;
-                margin: 0;
-            }
-            .tagline {
-                color: var(--muted);
-                font-style: italic;
-                margin: 0 0 2.5rem;
-            }
-            .creed {
-                font-size: 1.15rem;
-                line-height: 1.5;
-                margin: 0;
-            }
-            .creed span {
-                display: block;
-            }
-            .creed .strong {
-                color: var(--fg);
-            }
-            .creed .muted {
-                color: var(--muted);
-            }
-            h2 {
-                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-                font-size: 0.8rem;
-                font-weight: 500;
-                text-transform: uppercase;
-                letter-spacing: 0.12em;
-                color: var(--muted);
-                margin: 0 0 1rem;
-            }
-            hr {
-                border: 0;
-                border-top: 1px solid var(--rule);
-                margin: 2.25rem 0;
-            }
-            .values {
-                list-style: none;
-                padding: 0;
-                margin: 0;
-            }
-            .values li {
-                display: block;
-                margin: 0 0 1rem;
-            }
-            .values li:last-child {
-                margin-bottom: 0;
-            }
-            .values .name {
-                display: block;
-            }
-            .values .desc {
-                display: block;
-                color: var(--muted);
-                font-size: 0.95rem;
-                font-style: italic;
-            }
-            .projects {
-                list-style: none;
-                padding: 0;
-                margin: 0;
-                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-                font-size: 0.95rem;
-            }
-            .projects li {
-                margin: 0.4rem 0;
-                display: flex;
-                gap: 0.75rem;
-            }
-            .projects li .key {
-                color: var(--muted);
-                flex: 0 0 7rem;
-            }
-            a {
-                color: inherit;
-                text-decoration: underline;
-                text-underline-offset: 3px;
-            }
-            a:hover {
-                color: var(--muted);
-            }
-            footer {
-                margin-top: 2.5rem;
-                font-size: 0.85rem;
-                color: var(--muted);
-                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            }
-        </style>
-    </head>
-    <body>
-        <main>
-            <div class="title">
-                <h1>oudwud</h1>
-                <img class="logo" src="/icons/oudwud_icon_256.png" alt="" width="56" height="56" />
-            </div>
-            <p class="tagline">A studio for software that lasts.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Youngjoon Lee</title>
+    <meta name="description" content="Youngjoon Lee — Systems Software Engineer." />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fafaf7;
+        --fg: #111;
+        --muted: #666;
+        --rule: #e5e5e0;
+        --link: #2f5d8a;
+        --link-hover: #1f3f5f;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d0d0d;
+          --fg: #f0efea;
+          --muted: #888;
+          --rule: #222;
+          --link: #7ea6cf;
+          --link-hover: #a9c4e0;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 18px;
+        line-height: 1.6;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+      }
+      main {
+        max-width: 36rem;
+        width: 100%;
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        margin: 0 0 0.5rem;
+      }
+      .logo {
+        width: 56px;
+        height: 56px;
+        display: block;
+        flex-shrink: 0;
+      }
+      h1 {
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        font-weight: normal;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      .about {
+        margin: 0;
+      }
+      h2,
+      h3 {
+        font-weight: normal;
+      }
+      h2 {
+        margin-top: 0;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--rule);
+        margin: 2.25rem 0;
+      }
+      .projects {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .projects li {
+        margin: 0.4rem 0;
+        display: flex;
+        gap: 0.75rem;
+      }
+      .projects li .key {
+        color: var(--muted);
+        flex: 0 0 7rem;
+      }
+      .writings {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .writings li {
+        margin: 0.5rem 0;
+        display: flex;
+        gap: 0.75rem;
+        align-items: baseline;
+      }
+      .writings time {
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.85rem;
+        flex: 0 0 7rem;
+      }
+      a {
+        color: var(--link);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        color: var(--link-hover);
+      }
+      footer {
+        margin-top: 2.5rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="title">
+        <h1>Youngjoon Lee</h1>
+        <img class="logo" src="/icons/oudwud_icon_256.png" alt="" width="56" height="56" />
+      </div>
+      <hr />
 
-            <p class="creed">
-                <span class="muted">Tools come and go.</span>
-                <span class="muted">What you make should outlive them.</span>
-                <span class="strong">Build to last.</span>
-            </p>
+      <h2>About</h2>
+      <p class="about">Systems Software Engineer</p>
 
-            <hr />
+      <hr />
 
-            <h2>Values</h2>
-            <ul class="values">
-                <li>
-                    <span class="name">Built to last</span>
-                    <span class="desc"
-                        >Software measured in decades, not release cycles.</span
-                    >
-                </li>
-                <li>
-                    <span class="name">Local-first</span>
-                    <span class="desc"
-                        >Your data lives with you, not on someone else’s
-                        server.</span
-                    >
-                </li>
-                <li>
-                    <span class="name">Composable</span>
-                    <span class="desc">Small tools, infinite shapes.</span>
-                </li>
-                <li>
-                    <span class="name">Open</span>
-                    <span class="desc"
-                        >Source available, formats portable.</span
-                    >
-                </li>
-            </ul>
+      <h2>Projects</h2>
+      <ul class="projects">
+        <li>
+          <span class="key">atman</span>
+          <a href="https://atman.sh">local-first development project</a>
+        </li>
+        <li>
+          <span class="key">Beam</span>
+          <a href="https://atman.sh/beam">peer-to-peer file transfer</a>
+        </li>
+        <li>
+          <span class="key">langlang</span>
+          <a href="/langlang">popup translator</a>
+        </li>
+      </ul>
 
-            <hr />
+      <hr />
 
-            <h2>Projects</h2>
-            <ul class="projects">
-                <li>
-                    <span class="key">atman</span>
-                    <a href="https://atman.sh"
-                        >local-first development project</a
-                    >
-                </li>
-                <li>
-                    <span class="key">Beam</span>
-                    <a href="https://atman.sh/beam"
-                        >peer-to-peer file transfer</a
-                    >
-                </li>
-                <li>
-                    <span class="key">langlang</span>
-                    <a href="/langlang"
-                        >popup translator</a
-                    >
-                </li>
-                <li>
-                    <span class="key">Blog</span>
-                    <a href="https://blog.oudwud.dev">notes & writing</a>
-                </li>
-            </ul>
+      <h2>Writings</h2>
+      <h3>Privacy &amp; cryptography</h3>
+      <ul class="writings">
+        <li>
+          <time datetime="2024-01-13">2024-01-13</time>
+          <a href="/writings/sphinx-spec/">Investigated Sphinx packet specification</a>
+        </li>
+        <li>
+          <time datetime="2024-01-13">2024-01-13</time>
+          <a href="/writings/pysphinx-release/"
+            >Published an open source Sphinx packet implementation</a
+          >
+        </li>
+      </ul>
+      <h3>Peer-to-peer networking</h3>
+      <ul class="writings">
+        <li>
+          <time datetime="2023-06-26">2023-06-26</time>
+          <a href="/writings/hackfs-2023/">A small achievement in HackFS 2023</a>
+        </li>
+        <li>
+          <time datetime="2023-05-10">2023-05-10</time>
+          <a href="/writings/made-rust-libp2p-gossipsub-work-in-wasm/"
+            >Made rust-libp2p gossipsub work in WASM</a
+          >
+        </li>
+        <li>
+          <time datetime="2023-05-04">2023-05-04</time>
+          <a href="/writings/exploring-rust-libp2p/">Exploring rust-libp2p</a>
+        </li>
+      </ul>
+      <h3>Distributed systems</h3>
+      <ul class="writings">
+        <li>
+          <time datetime="2023-04-18">2023-04-18</time>
+          <a href="/writings/why-prevote-in-tendermint/">Why prevote in Tendermint</a>
+        </li>
+        <li>
+          <time datetime="2020-07-06">2020-07-06</time>
+          <a href="/writings/thought-about-storage-on-k8s/">Thought about Storage on Kubernetes</a>
+        </li>
+        <li>
+          <time datetime="2020-06-28">2020-06-28</time>
+          <a href="/writings/hyperloglog/">HyperLogLog</a>
+        </li>
+      </ul>
+      <h3>Essays</h3>
+      <ul class="writings">
+        <li>
+          <time datetime="2025-12-10">2025-12-10</time>
+          <a href="/writings/bacon-ls-contribution/">OSS Contribution: bacon-ls</a>
+        </li>
+        <li>
+          <time datetime="2023-05-02">2023-05-02</time>
+          <a href="/writings/astronvim-contribution/">OSS Contribution: AstroNvim/astrocommunity</a>
+        </li>
+        <li>
+          <time datetime="2023-03-28">2023-03-28</time>
+          <a href="/writings/whats-happened/">What's happened, happened</a>
+        </li>
+        <li>
+          <time datetime="2021-07-04">2021-07-04</time>
+          <a href="/writings/what-i-want-to-make/">What I Want to Make</a>
+        </li>
+        <li>
+          <time datetime="2021-03-30">2021-03-30</time>
+          <a href="/writings/bls-contribution/">OSS Contribution: bls12-381</a>
+        </li>
+        <li>
+          <time datetime="2020-06-11">2020-06-11</time>
+          <a href="/writings/argo-release/">My first open source contribution was just released.</a>
+        </li>
+        <li>
+          <time datetime="2020-06-08">2020-06-08</time>
+          <a href="/writings/4-month-work-from-home/"
+            >4-month Working From Home in Germany and Korea</a
+          >
+        </li>
+      </ul>
 
-            <footer>
-                <span>© 2026 Youngjoon Lee (oudwud)</span>
-                ·
-                <a href="mailto:info@oudwud.dev">info@oudwud.dev</a>
-            </footer>
-        </main>
-    </body>
+      <footer>
+        <span>© 2027 Youngjoon Lee (oudwud)</span>
+        ·
+        <a href="mailto:youngjoon@oudwud.dev">youngjoon@oudwud.dev</a>
+      </footer>
+    </main>
+  </body>
 </html>

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exploring rust-libp2p — Youngjoon Lee</title>
+    <link rel="stylesheet" href="/writings/post.css" />
+  </head>
+  <body>
+    <main>
+      <nav><a href="/">← Home</a></nav>
+      <article>
+        <header>
+          <h1>Exploring rust-libp2p</h1>
+          <time datetime="2023-05-04">May 4, 2023</time>
+        </header>
+        <h2 id="connectivity-tests">Connectivity Tests</h2>
+        <p>
+          In <a href="https://libp2p.io">libp2p.io</a>,
+          <a href="https://libp2p.io/implementations/"
+            >the current state of Transport implementations</a
+          >
+          in each programming language is already written. But, I’ve seen there have been so many
+          changes in rust-libp2p, as described in the
+          <a href="https://libp2p.io/2023-01-12-rust-libp2p-in-2022/">rust-libp2p in 2022</a> blog
+          post.
+        </p>
+        <p>
+          After reading the
+          <a href="https://connectivity.libp2p.io/">libp2p Connectivity</a> document, I've tested if
+          'dialing' works for each of the following scenarios using
+          <a href="https://github.com/libp2p/rust-libp2p">rust-libp2p</a> v0.51.3.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Dialing</th>
+              <th>Transports tested</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Standalone -&gt; Standalone</td>
+              <td>Successful</td>
+              <td>
+                TCP, WebSocket,
+                <cite
+                  >WebRTC<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup></cite
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>WASM browser -&gt; Standalone</td>
+              <td>Successful</td>
+              <td>
+                <cite
+                  >WebSocket<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup></cite
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>WASM browser &lt;- Standalone</td>
+              <td>
+                <cite
+                  >Failed<sup class="footnote-ref"><a href="#fn3" id="fnref3">[3]</a></sup></cite
+                >
+              </td>
+              <td>WebSocket</td>
+            </tr>
+            <tr>
+              <td>WASM browser -&gt; WASM browser</td>
+              <td>
+                <cite
+                  >Failed<sup class="footnote-ref"><a href="#fn3" id="fnref3:1">[3]</a></sup></cite
+                >
+              </td>
+              <td>WebSocket</td>
+            </tr>
+            <tr>
+              <td>
+                <cite
+                  >JS browser<sup class="footnote-ref"
+                    ><a href="#fn4" id="fnref4">[4]</a></sup
+                  ></cite
+                >
+                -&gt; Standalone
+              </td>
+              <td>Successful</td>
+              <td>WebRTC</td>
+            </tr>
+            <tr>
+              <td>
+                Private -&gt; (<cite
+                  >Relay<sup class="footnote-ref"><a href="#fn5" id="fnref5">[5]</a></sup></cite
+                >) -&gt; Private
+              </td>
+              <td>Successful</td>
+              <td>TCP</td>
+            </tr>
+            <tr>
+              <td>
+                <cite
+                  >Private<sup class="footnote-ref"><a href="#fn6" id="fnref6">[6]</a></sup></cite
+                >
+                -&gt; (<cite
+                  >Relay<sup class="footnote-ref"><a href="#fn5" id="fnref5:1">[5]</a></sup></cite
+                >) -&gt; Private with
+                <a href="https://docs.rs/libp2p/latest/libp2p/tutorials/hole_punching/index.html"
+                  >Hole-punching</a
+                >
+              </td>
+              <td>
+                <cite
+                  >Failed<sup class="footnote-ref"><a href="#fn7" id="fnref7">[7]</a></sup></cite
+                >
+              </td>
+              <td>TCP</td>
+            </tr>
+          </tbody>
+        </table>
+        <h2 id="wasm-limitations">WASM Limitations</h2>
+        <p>I've found that the following features of rust-libp2p cannot be enabled for WASM.</p>
+        <pre><code>gossipsub, mdns, dns, tokio
+</code></pre>
+        <p>If WASM codes import those features, the following error occurs:</p>
+        <pre><code>error[E0432]: unresolved import `libp2p::gossipsub`
+  --&gt; core/src/p2p.rs:20:5
+   |
+20 |     gossipsub, identity,
+   |     ^^^^^^^^^ no `gossipsub` in the root
+</code></pre>
+        <p>
+          In regard to gossipsub especially, the gossipsub has been disabled for the
+          <code>wasm32-unknown-unknown</code> target by
+          <a href="https://github.com/libp2p/rust-libp2p/pull/2506#issuecomment-1036448620"
+            >rust-libp2p/pull/2506#issuecomment-1036448620</a
+          >
+          because of the following reasons:
+        </p>
+        <ul>
+          <li>
+            The custom <code>Interval</code> implementation in rust-libp2p wasn't performant:
+            <a href="https://github.com/libp2p/rust-libp2p/issues/2497">rust-libp2p/issues/2497</a>.
+            So, they decided to revert back to
+            <a href="https://github.com/tomaka/wasm-timer">wasm-timer</a> by
+            <a href="https://github.com/libp2p/rust-libp2p/pull/2506">rust-libp2p/pull/2506</a>.
+          </li>
+          <li>
+            However, the <code>rust-libp2p</code> with <code>wasm-timer</code> cannot be compiled
+            for <code>wasm32-unknown-unknown</code> with the following error:
+            <pre><code>$ wasm-pack build
+
+[INFO]: 🎯  Checking for the Wasm target...
+[INFO]: 🌀  Compiling to Wasm...
+   Compiling libp2p-gossipsub v0.45.0 (https://github.com/libp2p/rust-libp2p.git?branch=master#14938043)
+error[E0599]: no method named `checked_add` found for struct `wasm_timer::Instant` in the current scope
+   --&gt; /Users/yjlee/.cargo/git/checkouts/rust-libp2p-98135dbcf5b63918/1493804/protocols/gossipsub/src/peer_score.rs:872:34
+    |
+871 |   ...                   let window_time = validated_time
+    |  _________________________________________-
+872 | | ...                       .checked_add(topic_params.mesh_message_deliveries_window)
+    | |                           -^^^^^^^^^^^ method not found in `Instant`
+    | |___________________________|
+    |
+</code></pre>
+          </li>
+          <li>
+            Fortunately, it seems that we can use the
+            <a href="https://github.com/sebcrozet/instant">instant</a> crate instead of
+            <code>wasm_timer::Instant</code>. This try had been done by
+            <a href="https://github.com/libp2p/rust-libp2p/pull/2320">rust-libp2p/pull/2320</a>, but
+            has been reverted by
+            <a href="https://github.com/libp2p/rust-libp2p/pull/2506">rust-libp2p/pull/2506</a> as
+            above.
+          </li>
+          <li>
+            But the one remaining problem was that the gossipsub needs the
+            <code>Interval</code> struct which is also dependant on the <code>Instant</code>. To
+            resolve this, the libp2p team is thinking of contributing an
+            <code>Interval</code> implementation to the <code>futures-timer</code> crate:
+            <a href="https://github.com/libp2p/rust-libp2p/issues/2497#issuecomment-1038923700"
+              >rust-libp2p/issues/2497#issuecomment-1038923700</a
+            >
+          </li>
+          <li>
+            But, I think the easier solution would be just implementing the missing
+            <code>wasm_imter::Instant.checked_add()</code> function above into the
+            <code>wasm_timer</code> because the <code>wasm_timer</code> already provides the
+            <code>Interval</code> struct which is being used by <code>rust-libp2p</code> in
+            production. However, it seems that the libp2p the doesn't want to keep maintaining the
+            <code>wasm-timer</code> crate.
+          </li>
+        </ul>
+        <hr class="footnotes-sep" />
+        <section class="footnotes">
+          <ol>
+            <li id="fn1">
+              <p>
+                <a
+                  href="https://github.com/libp2p/rust-libp2p/blob/libp2p-v0.51.3/transports/webrtc/examples/listen_ping.rs"
+                  >WebRTC example</a
+                >
+                <a href="#fnref1" class="footnote-backref">↩︎</a>
+              </p>
+            </li>
+            <li id="fn2">
+              <p>
+                <a href="https://github.com/vincev/wasm-p2p-chat">vincev/wasm-p2p-chat</a> based on
+                <a href="https://github.com/vincev/libp2p-websys-transport"
+                  >vincev/libp2p-websys-transport</a
+                >
+                that
+                <a href="https://github.com/libp2p/rust-libp2p/issues/3611"
+                  >will be included in the rust-libp2p offically</a
+                >
+                <a href="#fnref2" class="footnote-backref">↩︎</a>
+              </p>
+            </li>
+            <li id="fn3">
+              <p>
+                <a
+                  href="https://docs.libp2p.io/concepts/transports/webrtc/#webrtc-private-to-private"
+                  >Browser nodes cannot listen for incoming conns.</a
+                >
+                <a href="#fnref3" class="footnote-backref">↩︎</a>
+                <a href="#fnref3:1" class="footnote-backref">↩︎</a>
+              </p>
+            </li>
+            <li id="fn4">
+              <p>
+                <a
+                  href="https://github.com/libp2p/js-libp2p-webrtc/tree/main/examples/browser-to-server"
+                  >js-libp2p-webrtc browser-to-server example</a
+                >
+                <a href="#fnref4" class="footnote-backref">↩︎</a>
+              </p>
+            </li>
+            <li id="fn5">
+              <p>
+                <a
+                  href="https://github.com/libp2p/rust-libp2p/blob/libp2p-v0.51.3/examples/relay-server"
+                  >Relay-server example</a
+                >
+                <a href="#fnref5" class="footnote-backref">↩︎</a>
+                <a href="#fnref5:1" class="footnote-backref">↩︎</a>
+              </p>
+            </li>
+            <li id="fn6">
+              <p>
+                <a href="https://github.com/libp2p/rust-libp2p/blob/libp2p-v0.51.3/examples/dcutr"
+                  >dCUtR example</a
+                >
+                <a href="#fnref6" class="footnote-backref">↩︎</a>
+              </p>
+            </li>
+            <li id="fn7">
+              <p>
+                It seems that the hole-punching is
+                <a
+                  href="https://github.com/libp2p/rust-libp2p/discussions/3458#discussioncomment-5015353"
+                  >not always successful</a
+                >. Used AWS for relayer and listener (in private subnet with NAT), and my laptop for
+                dialer. <a href="#fnref7" class="footnote-backref">↩︎</a>
+              </p>
+            </li>
+          </ol>
+        </section>
+      </article>
+      <footer>
+        <span>© 2027 Youngjoon Lee</span>
+        ·
+        <a href="mailto:youngjoon@oudwud.dev">youngjoon@oudwud.dev</a>
+      </footer>
+    </main>
+  </body>
+</html>

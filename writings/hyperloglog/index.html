@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HyperLogLog — Youngjoon Lee</title>
+    <link rel="stylesheet" href="/writings/post.css" />
+  </head>
+  <body>
+    <main>
+      <nav><a href="/">← Home</a></nav>
+      <article>
+        <header>
+          <h1>HyperLogLog</h1>
+          <time datetime="2020-06-28">Jun 28, 2020</time>
+        </header>
+        <p>
+          Given a stream of strings, let's think how to count the number of distinct strings
+          (Cardinality).
+        </p>
+        <h2 id="using-in-memory-data-structure">Using in-memory data structure</h2>
+        <p>
+          The simplest way might be using a in-memory data structure, such as HashSet. Whenever we
+          read a string from the stream, we can add it to the HashSet. Finally, we can return the
+          final size of HashSet.
+        </p>
+        <p>
+          But, this way needs <code>O(n)</code> of memory at most, if <code>n</code> is the number
+          of strings in the stream. We need a smarter way. It might be so hard to implement a fast
+          algorithm which count the exact number of distinct strings. Let's think about the
+          probabilistic counting.
+        </p>
+        <h2 id="probabilistic-counting">Probabilistic counting</h2>
+        <p>
+          Let's use a hash function. Then, we can convert strings into randomly distributed numbers
+          in a certain range. And, let's take a look at the least significant <code>k</code> bits in
+          the numbers (hash values). The figure below illustrates an example of the probability of
+          observing a sequence of three consecutive <code>0</code>s (<code>k = 3</code>).
+        </p>
+        <pre><code>            ....... 0 0 0 ---&gt; prob = 1/(2^3) = 1/8
+            ....... 0 0 1
+            ....... 0 1 0
+ hash(x) -&gt; ....... 0 1 1
+            ....... 1 0 0
+            ....... 1 0 1
+            ....... 1 1 0
+            ....... 1 1 1
+</code></pre>
+        <p>
+          <strong
+            >In other words, on average, a sequence of <code>k</code> consecutive <code>0</code>s
+            will occur once in every <code>2^k</code> distinct entries.</strong
+          >
+          To estimate the number of distinct elements using this pattern, all we need to do is just
+          record the length of the longest sequence of consecutive <code>0</code>s. Mathematically,
+          if we denote <code>p(x)</code> as the number of consecutive <code>0</code>s in
+          <code>hash(x)</code>, the cardinality of the set <code>{x1, x2, ..., xm}</code> is
+          <code>2^R</code>, where <code>R = max(p(x1), p(x2), ..., p(xm))</code>
+        </p>
+        <p>But, there are two disadvantages:</p>
+        <ol>
+          <li>
+            The estimate is too sparse. The <code>2^R</code> can only be one of
+            <code>{1, 2, 4, 8, 16, ..., 1024, 2048, ...}</code>.
+          </li>
+          <li>
+            The estimator has high variability. Because it's recoding the maximum <code>p(x)</code>,
+            it requires only one entry whose hash value has too many consecutive <code>0</code>s to
+            produce a drastically inaccurate (overestimated) estimate of cardinality.
+          </li>
+        </ol>
+        <p>
+          On the plus side, the estimator has a very small memory footprint. We only need a memory
+          space to record the maximum number of consecutive <code>0</code>s.
+        </p>
+        <h2 id="improving-accuracy-loglog">Improving accuracy: LogLog</h2>
+        <p>
+          We can use many estimators instead of one, and average the results, in order to improve
+          accuracy. It means we can use <code>m</code> independent hash functions:
+          <code>{h1(x), h2(x), ..., hm(x)}</code>. Then, <code>2^R = 2 ^ (1/m * (R1+...+Rm))</code>,
+          where the corresponding maximum number of consecutive <code>0</code>s for each one:
+          <code>R1, ..., Rm</code>.
+        </p>
+        <p>
+          However, this requires a lot of computations for <code>m</code> hash values for each input
+          string. The workaround proposed by
+          <a
+            href="http://www.ic.unicamp.br/~celio/peer2peer/math/bitmap-algorithms/durand03loglog.pdf"
+            >Durand and Flajolet</a
+          >
+          is to use a single hash function, but use part of its output to split values into one of
+          many buckets.
+        </p>
+        <pre><code>h = hash(x)
+bucket_no = k_msb(h, k)   # Most Significant k-Bits
+num_zeros = count_zeros_from_right(h)
+
+bucket[bucket_no] = max(bucket[bucket_no], num_zeros)
+</code></pre>
+        <p>
+          By having <code>m</code> buckets, we are bascially simulating a situation in which we had
+          <code>m</code> different hash functions. Finally, the formula below is used to get an
+          estimate on the count of distinct values using the <code>m</code> bucket values:
+          <code>{R1, R2, ..., Rm}</code>.
+        </p>
+        <pre><code>CARDINALITY = constant * m * 2 ^ (1/m * (R1+...+Rm))
+</code></pre>
+        <p>
+          Durand-Flajolet derived the <code>constant = 0.79402</code>. For <code>m</code> buckets,
+          this reduces the standard error to about <code>1.3 * sqrt(m)</code>. Thus, with 2048
+          buckets where each bucket is 5 bits (which can record a maximum of 32 consecutive
+          <code>0</code>s), we can expect an average error of about 2.8%; 5 bits per bucket is
+          enough to estimate cardinalities up to <code>2 ^ 27</code> per the original paper and
+          required only <code>2048 * 5 = 1.2 KB</code> of memory.
+        </p>
+        <h2 id="improving-accuracy-even-further-hyperloglog">
+          Improving accuracy even further: HyperLogLog
+        </h2>
+        <ol>
+          <li>
+            Durand-Flajolet observed that outliers greatly decreases the accuracy. Thus, we can
+            throw out the largest values before averaging. Specifically, when collecting the bucket
+            values, accuracy can be improved from <code>1.3 * sqrt(m)</code> to only
+            <code>1.05 * sqrt(m)</code> by only retaining the 70% smallest values and discarding the
+            rest for averaging (aka. <code>SuperLogLog</code>).
+          </li>
+          <li>
+            For HyperLogLog, use the harmonic mean instead of the geometric mean, which edging down
+            the error to slightly less than <code>1.04 * sqrt(m)</code> with no increase in required
+            storages.
+          </li>
+        </ol>
+        <pre><code>CARDINALITY = constant * m * m / (2^(-R1) + ... + 2^(-Rm))
+</code></pre>
+        <h2 id="references">References</h2>
+        <p>
+          <a href="https://engineering.fb.com/data-infrastructure/hyperloglog/"
+            >https://engineering.fb.com/data-infrastructure/hyperloglog/</a
+          >
+        </p>
+      </article>
+      <footer>
+        <span>© 2027 Youngjoon Lee</span>
+        ·
+        <a href="mailto:youngjoon@oudwud.dev">youngjoon@oudwud.dev</a>
+      </footer>
+    </main>
+  </body>
+</html>
