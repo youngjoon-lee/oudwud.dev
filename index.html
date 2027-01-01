@@ -81,27 +81,17 @@
         border-top: 1px solid var(--rule);
         margin: 2.25rem 0;
       }
-      .projects {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-      }
-      .projects li {
-        margin: 0.4rem 0;
-        display: flex;
-        gap: 0.75rem;
-      }
-      .projects li .key {
-        color: var(--muted);
-        flex: 0 0 7rem;
-      }
+      .projects,
       .writings {
         list-style: none;
         padding: 0;
         margin: 0;
       }
+      .projects li,
       .writings li {
         margin: 0.5rem 0;
+      }
+      .writings li {
         display: flex;
         gap: 0.75rem;
         align-items: baseline;
@@ -143,18 +133,13 @@
 
       <h2>Projects</h2>
       <ul class="projects">
+        <li><a href="https://atman.sh">atman</a>: Local-first Framework</li>
         <li>
-          <span class="key">atman</span>
-          <a href="https://atman.sh">local-first development project</a>
+          <a href="https://github.com/logos-blockchain/logos-blockchain">logos-blockchain</a>:
+          Private Proof-of-Stake Blockchain
         </li>
-        <li>
-          <span class="key">Beam</span>
-          <a href="https://atman.sh/beam">peer-to-peer file transfer</a>
-        </li>
-        <li>
-          <span class="key">langlang</span>
-          <a href="/langlang">popup translator</a>
-        </li>
+        <li><a href="https://atman.sh/beam">Beam</a>: Peer-to-peer File Transfer</li>
+        <li><a href="/langlang">langlang</a>: Popup Translator</li>
       </ul>
 
       <hr />
