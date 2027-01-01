@@ -30,8 +30,6 @@ body {
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 18px;
   line-height: 1.6;
   padding: 3rem 2rem;
 }
@@ -131,7 +129,6 @@ hr {
   margin: 2.25rem 0;
 }
 .math {
-  font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
   white-space: nowrap;
 }
@@ -161,5 +158,4 @@ footer {
   border-top: 1px solid var(--rule);
   font-size: 0.85rem;
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
