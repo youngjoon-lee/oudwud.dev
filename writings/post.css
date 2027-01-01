@@ -18,6 +18,7 @@ body {
 body {
   background: var(--bg);
   color: var(--fg);
+  font-family: Georgia, serif;
   line-height: 1.6;
   padding: 3rem 2rem;
 }
