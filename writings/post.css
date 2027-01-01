@@ -38,7 +38,6 @@ main {
   margin: 0 auto;
 }
 nav {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85rem;
   margin-bottom: 2.5rem;
 }
@@ -54,7 +53,6 @@ article header {
 }
 article header time {
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85rem;
 }
 a {
