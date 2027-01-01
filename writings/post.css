@@ -52,19 +52,10 @@ nav a:hover {
 article header {
   margin-bottom: 2rem;
 }
-h1 {
-  font-weight: normal;
-  margin: 0 0 0.5rem;
-}
 article header time {
   color: var(--muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85rem;
-}
-h2,
-h3,
-h4 {
-  font-weight: normal;
 }
 a {
   color: var(--link);
